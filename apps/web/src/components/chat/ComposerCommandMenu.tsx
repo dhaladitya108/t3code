@@ -1,26 +1,15 @@
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
 import type { ComposerPathSearchTarget } from "@t3tools/client-runtime/state/threads";
-import {
-  resolveProviderSkillSourceKind,
-  type ProviderSkillSourceKind,
-} from "@t3tools/client-runtime/providerSkills";
+import { resolveProviderSkillSourceKind } from "@t3tools/client-runtime/providerSkills";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { PullRequestContextMetadata } from "@t3tools/contracts/composerContext";
 import type { EnvironmentMachineKind, ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ProjectEntry } from "@t3tools/contracts/project";
 import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ServerProviderSkill, ServerProviderSlashCommand } from "@t3tools/contracts/server";
-import {
-  BlocksIcon,
-  FolderIcon,
-  MessagesSquareIcon,
-  PackageIcon,
-  SettingsIcon,
-  UserRoundIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { MessagesSquareIcon } from "lucide-react";
 import { LegendList } from "@legendapp/list/react";
-import { msg, useGT, useMessages, type Msg } from "gt-react";
+import { msg, useGT, useMessages } from "gt-react";
 import {
   memo,
   useEffect,
@@ -34,13 +23,13 @@ import {
 import { type ComposerSlashCommand, type ComposerTriggerKind } from "../../composer-logic";
 import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
-import { Badge } from "../ui/badge";
 import { Command, CommandGroup, CommandItem, CommandList } from "../ui/command";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { PierreEntryIcon } from "./PierreEntryIcon";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { ComposerBanner } from "./ComposerBanner";
+import { SkillSourceBadge } from "./SkillSourceBadge";
 import { resolvePullRequestState } from "../pullRequest/pullRequestPresentation";
 
 export type ComposerCommandItem =
@@ -471,10 +460,12 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
           </TooltipPopup>
         </Tooltip>
         {skillSourceKind ? (
-          <SkillSourceBadge
-            kind={skillSourceKind}
-            showSkillSuffix={props.triggerKind === "skill"}
-          />
+          <span className="ms-auto inline-flex">
+            <SkillSourceBadge
+              kind={skillSourceKind}
+              showSkillSuffix={props.triggerKind === "skill"}
+            />
+          </span>
         ) : null}
       </span>
     </CommandItem>
@@ -492,54 +483,3 @@ const LISTBOX_LABEL_BY_TRIGGER: Record<ComposerTriggerKind, string> = {
   "slash-command": msg("Commands"),
   skill: msg("Skills"),
 };
-
-const SKILL_SOURCE_ICON_BY_KIND: Record<ProviderSkillSourceKind, LucideIcon> = {
-  app: BlocksIcon,
-  repo: FolderIcon,
-  project: FolderIcon,
-  personal: UserRoundIcon,
-  system: SettingsIcon,
-  other: PackageIcon,
-};
-
-const SKILL_SOURCE_LABEL_BY_KIND: Record<
-  ProviderSkillSourceKind,
-  { readonly label: string | Msg; readonly skillLabel: string }
-> = {
-  app: {
-    label: msg({ context: "skill source badge" })`App`,
-    skillLabel: msg("App Skill"),
-  },
-  repo: {
-    label: msg({ context: "skill source badge" })`Repo`,
-    skillLabel: msg("Repo Skill"),
-  },
-  project: {
-    label: msg({ context: "skill source badge" })`Project`,
-    skillLabel: msg("Project Skill"),
-  },
-  personal: {
-    label: msg({ context: "skill source badge" })`Personal`,
-    skillLabel: msg("Personal Skill"),
-  },
-  system: {
-    label: msg({ context: "skill source badge" })`System`,
-    skillLabel: msg("System Skill"),
-  },
-  other: {
-    label: msg({ context: "skill source badge" })`Provider`,
-    skillLabel: msg("Provider Skill"),
-  },
-};
-
-function SkillSourceBadge(props: { kind: ProviderSkillSourceKind; showSkillSuffix: boolean }) {
-  const m = useMessages();
-  const Icon = SKILL_SOURCE_ICON_BY_KIND[props.kind];
-  const labels = SKILL_SOURCE_LABEL_BY_KIND[props.kind];
-  return (
-    <Badge className="ms-auto" variant="secondary">
-      <Icon aria-hidden="true" className="text-current" />
-      {m(props.showSkillSuffix ? labels.skillLabel : labels.label)}
-    </Badge>
-  );
-}

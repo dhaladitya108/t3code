@@ -261,6 +261,7 @@ import {
   userFacingDispatchErrorMessage,
 } from "./orchestration-v2/UserFacingErrors.ts";
 import * as ProviderRegistry from "./provider/ProviderRegistry.ts";
+import * as SkillsCatalog from "./provider/SkillsCatalog.ts";
 import * as SecretCheck from "./secrets/SecretCheck.ts";
 import * as AcpRegistrySessions from "./provider/AcpRegistrySessions.ts";
 import * as ProviderInstanceRegistry from "./provider/ProviderInstanceRegistry.ts";
@@ -3541,6 +3542,7 @@ const layerWsRpc = (
         const providerRegistry = yield* ProviderRegistry.ProviderRegistry;
         const providerInstances = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
         const acpRegistryCatalog = yield* AcpRegistrySupport.AcpRegistryCatalog;
+        const skillsCatalog = yield* SkillsCatalog.SkillsCatalog;
         const acpRegistryRuntimeCoordinator =
           yield* AcpRegistryRuntimeCoordinator.AcpRegistryRuntimeCoordinator;
         const acpRegistrySessions = yield* AcpRegistrySessions.AcpRegistrySessions;
@@ -4146,6 +4148,22 @@ const layerWsRpc = (
             Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
               Effect.andThen(scheduledTasks.getWebhookDelivery(input)),
             ),
+          [WS_METHODS.serverBrowseSkills]: (input) => skillsCatalog.browse(input),
+          [WS_METHODS.serverListInstalledSkills]: () =>
+            Effect.all([providerRegistry.getProviders, providerInstances.listInstances]).pipe(
+              Effect.flatMap(([providers, instances]) =>
+                skillsCatalog.listInstalled(providers, instances),
+              ),
+            ),
+          [WS_METHODS.serverInstallSkill]: (input) =>
+            providerRegistry.getProviders.pipe(
+              Effect.flatMap((providers) => skillsCatalog.install(input, providers)),
+            ),
+          [WS_METHODS.serverUpdateSkill]: (input) => skillsCatalog.update(input),
+          [WS_METHODS.serverRemoveSkill]: (input) => skillsCatalog.remove(input),
+          [WS_METHODS.serverReadCatalogSkill]: (input) => skillsCatalog.readCatalogSkill(input),
+          [WS_METHODS.serverReadInstalledSkill]: (input) => skillsCatalog.readInstalledSkill(input),
+          [WS_METHODS.serverGetSkillUsage]: () => skillsCatalog.usage,
           [WS_METHODS.serverSearchAcpRegistry]: (input) =>
             acpRegistryCatalog
               .search(input)

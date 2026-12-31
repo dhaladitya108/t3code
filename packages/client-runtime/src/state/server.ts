@@ -1962,6 +1962,32 @@ export function createServerEnvironmentAtoms<R, E>(
         );
       },
     }),
+    browseSkills: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:skills:browse",
+      tag: WS_METHODS.serverBrowseSkills,
+      staleTimeMs: 5 * 60_000,
+    }),
+    installedSkills: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:skills:installed",
+      tag: WS_METHODS.serverListInstalledSkills,
+      // Each request asks every agent to scan, which takes a few seconds.
+      staleTimeMs: 5 * 60_000,
+    }),
+    catalogSkillContents: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:skills:catalog-contents",
+      tag: WS_METHODS.serverReadCatalogSkill,
+      staleTimeMs: 5 * 60_000,
+    }),
+    installedSkillContents: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:skills:installed-contents",
+      tag: WS_METHODS.serverReadInstalledSkill,
+      staleTimeMs: 0,
+    }),
+    skillUsage: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:skills:usage",
+      tag: WS_METHODS.serverGetSkillUsage,
+      staleTimeMs: 5 * 60_000,
+    }),
     searchAcpRegistry: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:acp-registry:search",
       tag: WS_METHODS.serverSearchAcpRegistry,
@@ -2124,6 +2150,30 @@ export function createServerEnvironmentAtoms<R, E>(
       concurrency: {
         mode: "singleFlight",
         key: ({ environmentId, input }) => `${environmentId}:${input.agentId}`,
+      },
+    }),
+    installSkill: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:skills:install",
+      tag: WS_METHODS.serverInstallSkill,
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId, input }) => `${environmentId}:${input.source}@${input.skillId}`,
+      },
+    }),
+    updateSkill: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:skills:update",
+      tag: WS_METHODS.serverUpdateSkill,
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId, input }) => `${environmentId}:${input.name}`,
+      },
+    }),
+    removeSkill: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:skills:remove",
+      tag: WS_METHODS.serverRemoveSkill,
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId, input }) => `${environmentId}:${input.name}`,
       },
     }),
     uninstallAcpRegistryManagedBinary: createEnvironmentRpcCommand(runtime, {

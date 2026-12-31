@@ -163,6 +163,7 @@ import * as ProjectEnrichmentService from "./project/ProjectEnrichmentService.ts
 import * as NativeAppIconResolver from "./assets/NativeAppIconResolver.ts";
 import * as AntigravityInstallation from "./provider/AntigravityInstallation.ts";
 import * as ProviderInstallation from "./provider/providerInstallation.ts";
+import * as SkillsCatalog from "./provider/SkillsCatalog.ts";
 import * as VendorCliInstallation from "./provider/VendorCliInstallation.ts";
 import * as CodexInstallation from "./provider/CodexInstallation.ts";
 import * as ProviderInstallationGate from "./provider/ProviderInstallationGate.ts";
@@ -941,6 +942,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
       ),
       CodexInstallation.CodexInstallation.layer,
       VendorCliInstallation.layer,
+      SkillsCatalog.layer,
     ),
   ),
 );

@@ -101,6 +101,20 @@ import {
   AcpRegistrySetProviderInput,
   AcpRegistrySetProviderResult,
 } from "./acpRegistry.ts";
+import {
+  CatalogSkillReadInput,
+  InstalledSkillReadInput,
+  InstalledSkillsResult,
+  ManagedSkillInput,
+  SkillContents,
+  SkillInstallError,
+  SkillInstallInput,
+  SkillReadError,
+  SkillUsageResult,
+  SkillsBrowseError,
+  SkillsBrowseInput,
+  SkillsBrowseResult,
+} from "./skillsCatalog.ts";
 import { ExternalLauncherError, LaunchEditorInput } from "./editor.ts";
 import {
   AuthAccessStreamError,
@@ -685,6 +699,14 @@ export const WS_METHODS = {
   serverUpdateSettings: "server.updateSettings",
   serverDiscoverSourceControl: "server.discoverSourceControl",
   serverCheckSecretSource: "server.checkSecretSource",
+  serverBrowseSkills: "server.browseSkills",
+  serverListInstalledSkills: "server.listInstalledSkills",
+  serverInstallSkill: "server.installSkill",
+  serverUpdateSkill: "server.updateSkill",
+  serverRemoveSkill: "server.removeSkill",
+  serverReadCatalogSkill: "server.readCatalogSkill",
+  serverReadInstalledSkill: "server.readInstalledSkill",
+  serverGetSkillUsage: "server.getSkillUsage",
   serverSearchAcpRegistry: "server.searchAcpRegistry",
   serverPrepareAcpRegistryAgent: "server.prepareAcpRegistryAgent",
   serverUninstallAcpRegistryManagedBinary: "server.uninstallAcpRegistryManagedBinary",
@@ -1223,6 +1245,54 @@ const WsServerCheckSecretSourceRpc = Rpc.make(WS_METHODS.serverCheckSecretSource
   payload: Schema.Struct({ source: SecretReference }),
   success: SecretSourceCheckResult,
   error: EnvironmentAuthorizationError,
+});
+
+const WsServerBrowseSkillsRpc = Rpc.make(WS_METHODS.serverBrowseSkills, {
+  payload: SkillsBrowseInput,
+  success: SkillsBrowseResult,
+  error: Schema.Union([SkillsBrowseError, EnvironmentAuthorizationError]),
+});
+
+const WsServerListInstalledSkillsRpc = Rpc.make(WS_METHODS.serverListInstalledSkills, {
+  payload: Schema.Struct({}),
+  success: InstalledSkillsResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsServerInstallSkillRpc = Rpc.make(WS_METHODS.serverInstallSkill, {
+  payload: SkillInstallInput,
+  success: Schema.Void,
+  error: Schema.Union([SkillInstallError, EnvironmentAuthorizationError]),
+});
+
+const WsServerUpdateSkillRpc = Rpc.make(WS_METHODS.serverUpdateSkill, {
+  payload: ManagedSkillInput,
+  success: Schema.Void,
+  error: Schema.Union([SkillInstallError, EnvironmentAuthorizationError]),
+});
+
+const WsServerRemoveSkillRpc = Rpc.make(WS_METHODS.serverRemoveSkill, {
+  payload: ManagedSkillInput,
+  success: Schema.Void,
+  error: Schema.Union([SkillInstallError, EnvironmentAuthorizationError]),
+});
+
+const WsServerReadCatalogSkillRpc = Rpc.make(WS_METHODS.serverReadCatalogSkill, {
+  payload: CatalogSkillReadInput,
+  success: SkillContents,
+  error: Schema.Union([SkillReadError, EnvironmentAuthorizationError]),
+});
+
+const WsServerReadInstalledSkillRpc = Rpc.make(WS_METHODS.serverReadInstalledSkill, {
+  payload: InstalledSkillReadInput,
+  success: SkillContents,
+  error: Schema.Union([SkillReadError, EnvironmentAuthorizationError]),
+});
+
+const WsServerGetSkillUsageRpc = Rpc.make(WS_METHODS.serverGetSkillUsage, {
+  payload: Schema.Struct({}),
+  success: SkillUsageResult,
+  error: Schema.Union([SkillReadError, EnvironmentAuthorizationError]),
 });
 
 const WsServerSearchAcpRegistryRpc = Rpc.make(WS_METHODS.serverSearchAcpRegistry, {
@@ -2879,6 +2949,14 @@ export const WsRpcGroup = RpcGroup.make(
   WsPeerLinksPairLinkRpc,
   WsServerDiscoverSourceControlRpc,
   WsServerCheckSecretSourceRpc,
+  WsServerBrowseSkillsRpc,
+  WsServerListInstalledSkillsRpc,
+  WsServerInstallSkillRpc,
+  WsServerUpdateSkillRpc,
+  WsServerRemoveSkillRpc,
+  WsServerReadCatalogSkillRpc,
+  WsServerReadInstalledSkillRpc,
+  WsServerGetSkillUsageRpc,
   WsServerSearchAcpRegistryRpc,
   WsServerPrepareAcpRegistryAgentRpc,
   WsServerUninstallAcpRegistryManagedBinaryRpc,

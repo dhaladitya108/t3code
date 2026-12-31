@@ -19,6 +19,10 @@ import { WS_METHODS } from "./rpc.ts";
 
 /** Incremental client enforcement; the server still authorizes every request. */
 export const CLIENT_GUARDED_RPC_SCOPES = {
+  // Runs npx, and writes instructions that agents follow.
+  [WS_METHODS.serverInstallSkill]: AuthTerminalOperateScope,
+  [WS_METHODS.serverUpdateSkill]: AuthTerminalOperateScope,
+  [WS_METHODS.serverRemoveSkill]: AuthTerminalOperateScope,
   [WS_METHODS.providerAuthRemoveMethod]: AuthProvidersManageScope,
   // An MCP sign-in stores a credential for the agent, as an account sign-in does.
   [WS_METHODS.providerMcpSignInStart]: AuthProvidersManageScope,
